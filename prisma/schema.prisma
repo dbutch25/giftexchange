@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth (better-auth) ───────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          Role      @default(USER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  organizedExchanges Exchange[]    @relation("ExchangeOrganizer")
+  participations     Participant[]
+  contentEdits       SiteContent[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ─── Gift exchange ────────────────────────────────────────────────────
+
+enum ExchangeStatus {
+  DRAFT
+  DRAWN
+}
+
+model Exchange {
+  id           String         @id @default(cuid())
+  name         String
+  budget       String?
+  exchangeDate DateTime?
+  status       ExchangeStatus @default(DRAFT)
+  drawnAt      DateTime?
+  organizerId  String
+  organizer    User           @relation("ExchangeOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  participants Participant[]
+  exclusions   Exclusion[]
+  assignments  Assignment[]
+
+  @@index([organizerId])
+}
+
+model Participant {
+  id          String    @id @default(cuid())
+  exchangeId  String
+  exchange    Exchange  @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  inviteToken String    @unique @default(cuid())
+  userId      String?
+  user        User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  joinedAt    DateTime?
+  createdAt   DateTime  @default(now())
+
+  wishItems     WishItem[]
+  exclusionsA   Exclusion[]  @relation("ExclusionA")
+  exclusionsB   Exclusion[]  @relation("ExclusionB")
+  givingTo      Assignment?  @relation("Giver")
+  receivingFrom Assignment?  @relation("Receiver")
+
+  @@unique([exchangeId, email])
+  @@index([userId])
+}
+
+/// "A can't draw B". When bothWays is true, B can't draw A either.
+model Exclusion {
+  id         String      @id @default(cuid())
+  exchangeId String
+  exchange   Exchange    @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  aId        String
+  a          Participant @relation("ExclusionA", fields: [aId], references: [id], onDelete: Cascade)
+  bId        String
+  b          Participant @relation("ExclusionB", fields: [bId], references: [id], onDelete: Cascade)
+  bothWays   Boolean     @default(true)
+  createdAt  DateTime    @default(now())
+
+  @@unique([exchangeId, aId, bId])
+}
+
+model Assignment {
+  id         String      @id @default(cuid())
+  exchangeId String
+  exchange   Exchange    @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  giverId    String      @unique
+  giver      Participant @relation("Giver", fields: [giverId], references: [id], onDelete: Cascade)
+  receiverId String      @unique
+  receiver   Participant @relation("Receiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  revealedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  questions Question[]
+
+  @@index([exchangeId])
+}
+
+/// Anonymous question from a giver to the person they drew.
+model Question {
+  id           String     @id @default(cuid())
+  assignmentId String
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  body         String
+  answer       String?
+  createdAt    DateTime   @default(now())
+  answeredAt   DateTime?
+
+  @@index([assignmentId])
+}
+
+model WishItem {
+  id            String      @id @default(cuid())
+  participantId String
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  title         String
+  details       String?
+  url           String?
+  position      Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([participantId])
+}
+
+// ─── CMS ──────────────────────────────────────────────────────────────
+
+/// Editable site copy and images, keyed by a slot name defined in src/lib/content-registry.ts
+model SiteContent {
+  key         String   @id
+  value       String
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  updatedBy   User?    @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  position  Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
