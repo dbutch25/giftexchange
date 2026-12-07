@@ -2,35 +2,43 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Evergreen + gold theme, from the design canvas */
+/*
+ * Christmas theme: deep pine, cranberry, gold, cream.
+ * Contrast (WCAG): cream on cranberry 5.0:1 · gold on pine 9.7:1 · muted on card 7.4:1.
+ * Cranberry is for fills (buttons, ribbons); gold is for highlighted TEXT on the dark ground.
+ */
 :root {
   --radius: 1rem;
-  --background: #10291f;
-  --foreground: #f4f1ea;
-  --card: #183a2d;
-  --card-foreground: #f4f1ea;
-  --surface: #14322a;
-  --popover: #183a2d;
-  --popover-foreground: #f4f1ea;
-  --primary: #f2c14e;
-  --primary-foreground: #10291f;
-  --secondary: #24503f;
-  --secondary-foreground: #cfe3d8;
-  --muted: #183a2d;
+  --background: #0e2419;
+  --foreground: #fbf6ec;
+  --card: #163628;
+  --card-foreground: #fbf6ec;
+  --surface: #122e22;
+  --popover: #163628;
+  --popover-foreground: #fbf6ec;
+  --primary: #c8303f; /* cranberry */
+  --primary-hover: #d63d4c;
+  --primary-foreground: #fff7ec;
+  --gold: #f2c14e;
+  --gold-foreground: #0e2419;
+  --secondary: #234a39;
+  --secondary-foreground: #d4e6db;
+  --muted: #163628;
   --muted-foreground: #b5c7bd;
-  --accent: #24503f;
-  --accent-foreground: #f4f1ea;
-  --destructive: #f08a98;
-  --destructive-foreground: #10291f;
+  --accent: #234a39;
+  --accent-foreground: #fbf6ec;
+  --destructive: #ff8a94;
+  --destructive-foreground: #0e2419;
   --success: #8fd6b4;
   --border: #24503f;
-  --input: #2c5a48;
+  --input: #2f5e4b;
   --ring: #f2c14e;
+  --seam: #3b6e5a;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, ui-serif, serif;
   --radius-sm: calc(var(--radius) - 8px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
@@ -44,7 +52,10 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -57,6 +68,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-seam: var(--seam);
 }
 
 @layer base {
@@ -65,11 +77,96 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
+    /* Soft glow from above, like light through a window, plus a faint knit texture. */
+    background-image:
+      radial-gradient(ellipse 90% 50% at 50% -10%, rgb(242 193 78 / 0.09), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgb(251 246 236 / 0.035) 1px, transparent 0);
+    background-size: auto, 22px 22px;
+    background-attachment: fixed;
   }
   h1, h2, .font-display {
     font-family: var(--font-display);
+    font-variation-settings: "SOFT" 100, "WONK" 0;
+    letter-spacing: -0.01em;
   }
   a {
     @apply underline-offset-4;
   }
+}
+
+/* ── Festive decorations ─────────────────────────────────────────── */
+
+/* Falling snow (see components/festive/snowfall.tsx). */
+@keyframes snow-fall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(var(--drift, 20px), 110vh, 0); }
+}
+.snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: #fff;
+  animation: snow-fall linear infinite;
+  will-change: transform;
+}
+
+/* String lights twinkle in sequence (components/festive/garland.tsx). */
+@keyframes twinkle {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px currentColor); }
+  50% { opacity: 0.45; filter: none; }
+}
+.bulb {
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+/* Gift reveal: lid lifts off, box opens. */
+@keyframes lid-off {
+  0% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-28px) rotate(-8deg); }
+  100% { transform: translateY(-140px) rotate(-28deg); opacity: 0; }
+}
+@keyframes box-pop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.06, 0.94); }
+  100% { transform: scale(0.6); opacity: 0; }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-3deg); }
+  40% { transform: rotate(3deg); }
+  60% { transform: rotate(-2deg); }
+  80% { transform: rotate(1deg); }
+}
+@keyframes rise-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes sparkle-burst {
+  from { transform: translate(0, 0) scale(1); opacity: 1; }
+  to { transform: translate(var(--x), var(--y)) scale(0.3); opacity: 0; }
+}
+.gift-idle:hover .gift-art,
+.gift-idle:focus-visible .gift-art {
+  animation: wiggle 0.6s ease-in-out;
+}
+.gift-opening .gift-lid { animation: lid-off 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) forwards; }
+.gift-opening .gift-box { animation: box-pop 0.7s 0.25s ease-in forwards; }
+.rise-in { animation: rise-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sparkle { animation: sparkle-burst 0.9s ease-out forwards; }
+
+/* Candy-cane divider. */
+.candy-cane {
+  height: 6px;
+  border-radius: 9999px;
+  background: repeating-linear-gradient(-45deg, var(--primary) 0 8px, var(--foreground) 8px 16px);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .bulb, .sparkle { animation: none !important; }
+  .snowflake { display: none; }
+  .gift-idle:hover .gift-art,
+  .gift-opening .gift-lid,
+  .gift-opening .gift-box,
+  .rise-in { animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
 }

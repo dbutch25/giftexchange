@@ -22,10 +22,10 @@ function layout(body: string, button: { label: string; url: string }) {
     .split(/\n{2,}/)
     .map((p) => `<p style="margin:0 0 16px;line-height:1.5">${p.replace(/\n/g, "<br>")}</p>`)
     .join("");
-  return `<!doctype html><html><body style="margin:0;background:#10291F;padding:32px 16px;font-family:Inter,Arial,sans-serif;color:#F4F1EA">
-  <div style="max-width:480px;margin:0 auto;background:#183A2D;border-radius:20px;padding:32px">
+  return `<!doctype html><html><body style="margin:0;background:#0E2419;padding:32px 16px;font-family:Inter,Arial,sans-serif;color:#FBF6EC">
+  <div style="max-width:480px;margin:0 auto;background:#163628;border-radius:20px;padding:32px;border-top:6px solid #C8303F">
     ${paragraphs}
-    <a href="${escapeHtml(button.url)}" style="display:inline-block;margin-top:8px;background:#F2C14E;color:#10291F;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:14px">${escapeHtml(button.label)}</a>
+    <a href="${escapeHtml(button.url)}" style="display:inline-block;margin-top:8px;background:#C8303F;color:#FFF7EC;font-weight:600;text-decoration:none;padding:14px 24px;border-radius:14px">${escapeHtml(button.label)}</a>
   </div></body></html>`;
 }
 

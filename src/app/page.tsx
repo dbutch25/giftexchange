@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Gift, Mail, ShieldCheck, Users } from "lucide-react";
+import { ChevronDown, Gift, Mail, ShieldCheck, Users } from "lucide-react";
+import { Garland } from "@/components/festive/garland";
+import { Present } from "@/components/festive/present";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { getContent, getPublishedFaqs } from "@/lib/content";
@@ -16,7 +18,8 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-6">
+      <Garland />
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-5">
         <Logo />
         <Button asChild variant="outline" size="sm">
           <Link href={session ? "/exchanges" : "/sign-in"}>{session ? "My exchanges" : "Sign in"}</Link>
@@ -24,10 +27,10 @@ export default async function HomePage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 pb-24">
-        <section className="grid items-center gap-10 py-10 md:grid-cols-2 md:py-20">
+        <section className="grid items-center gap-10 py-10 md:grid-cols-[1.1fr_1fr] md:py-16">
           <div className="flex flex-col gap-5">
-            <span className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-foreground">{c["home.eyebrow"]}</span>
-            <h1 className="text-4xl leading-[1.05] font-bold md:text-6xl">{c["home.heading"]}</h1>
+            <span className="text-sm font-semibold uppercase tracking-[0.12em] text-gold">✦ {c["home.eyebrow"]}</span>
+            <h1 className="text-5xl leading-[1.02] font-semibold md:text-7xl">{c["home.heading"]}</h1>
             <p className="max-w-prose text-lg leading-relaxed text-muted-foreground">{c["home.subheading"]}</p>
             <div className="pt-2">
               <Button asChild size="lg">
@@ -37,28 +40,39 @@ export default async function HomePage() {
               </Button>
             </div>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-surface">
-            {c["home.heroImage"] ? (
-              <Image src={c["home.heroImage"]} alt="" fill priority className="object-cover" sizes="(min-width: 768px) 50vw, 100vw" />
-            ) : (
-              <div className="flex h-full items-center justify-center">
-                <span className="flex size-40 items-center justify-center rounded-[32px] bg-primary text-primary-foreground ring-[10px] ring-card">
-                  <Gift className="size-20" strokeWidth={1.4} aria-hidden="true" />
-                </span>
+
+          {c["home.heroImage"] ? (
+            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border">
+              <Image src={c["home.heroImage"]} alt="" fill priority className="object-cover" sizes="(min-width: 768px) 45vw, 100vw" />
+            </div>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="relative flex aspect-[4/3] items-end justify-center overflow-hidden rounded-3xl border border-border bg-surface"
+              style={{ backgroundImage: "radial-gradient(circle at 50% 35%, rgb(242 193 78 / 0.16), transparent 60%)" }}
+            >
+              {/* A little stack of presents */}
+              <div className="mb-6 flex items-end">
+                <Present size={130} className="-mr-6 translate-y-2 -rotate-6 opacity-90" />
+                <Present size={210} className="relative z-10" />
+                <Present size={110} className="-ml-5 translate-y-3 rotate-6 opacity-90" />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </section>
 
+        <div className="candy-cane mx-auto my-6 max-w-40" aria-hidden="true" />
+
         <section aria-labelledby="how" className="py-10">
-          <h2 id="how" className="mb-6 text-2xl font-bold">How it works</h2>
+          <h2 id="how" className="mb-6 text-center text-3xl font-semibold">How it works</h2>
           <ol className="grid gap-4 md:grid-cols-3">
             {steps.map(({ icon: Icon, text }, i) => (
-              <li key={i} className="flex items-start gap-4 rounded-2xl border border-border bg-card p-5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                  <Icon className="size-5" aria-hidden="true" />
+              <li key={i} className="relative flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-5 pt-8 pb-6 text-center">
+                <span className="absolute -top-4 flex size-8 items-center justify-center rounded-full bg-primary font-display text-sm font-semibold text-primary-foreground">
+                  {i + 1}
                 </span>
-                <span className="pt-2 font-medium">
+                <Icon className="size-7 text-gold" aria-hidden="true" />
+                <span className="font-medium">
                   <span className="sr-only">Step {i + 1}: </span>
                   {text}
                 </span>
@@ -68,12 +82,15 @@ export default async function HomePage() {
         </section>
 
         {faqs.length > 0 ? (
-          <section aria-labelledby="faq" className="py-10">
-            <h2 id="faq" className="mb-6 text-2xl font-bold">Questions</h2>
+          <section aria-labelledby="faq" className="mx-auto max-w-3xl py-10">
+            <h2 id="faq" className="mb-6 text-center text-3xl font-semibold">Questions</h2>
             <div className="flex flex-col gap-3">
               {faqs.map((f) => (
                 <details key={f.id} className="group rounded-2xl border border-border bg-card px-5 py-4">
-                  <summary className="cursor-pointer list-none font-medium marker:hidden">{f.question}</summary>
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                    {f.question}
+                    <ChevronDown className="size-5 shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" />
+                  </summary>
                   <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">{f.answer}</p>
                 </details>
               ))}

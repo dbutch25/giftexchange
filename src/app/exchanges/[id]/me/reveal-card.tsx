@@ -1,8 +1,21 @@
 "use client";
-import { Gift } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Present } from "@/components/festive/present";
 import { useRevealHydrated, useRevealStore } from "@/stores/reveal-store";
 import { markRevealed } from "./actions";
+
+const UNWRAP_MS = 900;
+const SPARKLES = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2;
+  const dist = 90 + (i % 3) * 30;
+  return {
+    x: `${Math.round(Math.cos(angle) * dist)}px`,
+    y: `${Math.round(Math.sin(angle) * dist) - 40}px`,
+    color: ["#F2C14E", "#FFF7EC", "#E8414F", "#6FD3A8"][i % 4],
+    size: 6 + (i % 3) * 3,
+  };
+});
 
 export function RevealCard({
   exchangeId,
@@ -17,34 +30,69 @@ export function RevealCard({
   const show = useRevealStore((s) => s.show);
   const hide = useRevealStore((s) => s.hide);
   const hydrated = useRevealHydrated();
+  const [opening, setOpening] = useState(false);
 
+  // Wait for sessionStorage so the match never flashes on screen.
   if (!hydrated) return <div className="min-h-[420px]" aria-busy="true" />;
 
   if (!open) {
+    const unwrap = () => {
+      if (opening) return;
+      setOpening(true);
+      void markRevealed(exchangeId);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(() => {
+        show(exchangeId);
+        setOpening(false);
+      }, reduced ? 0 : UNWRAP_MS);
+    };
+
     return (
-      <div className="flex min-h-[420px] flex-1 flex-col items-center justify-center gap-7 text-center">
-        <h2 className="text-3xl font-bold">Names are drawn!</h2>
+      <div className="flex min-h-[440px] flex-1 flex-col items-center justify-center gap-6 text-center">
+        <div className="flex flex-col gap-2">
+          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-gold">✦ Names are drawn ✦</span>
+          <h2 className="text-3xl font-semibold md:text-4xl">Your gift is waiting</h2>
+        </div>
         <button
           type="button"
-          onClick={() => {
-            show(exchangeId);
-            void markRevealed(exchangeId);
-          }}
+          onClick={unwrap}
           aria-label="Unwrap to see who you're buying for"
-          className="flex size-52 cursor-pointer items-center justify-center rounded-[36px] bg-primary text-primary-foreground ring-[10px] ring-card transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ring"
+          className={`relative cursor-pointer rounded-[32px] p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface ${opening ? "gift-opening" : "gift-idle"}`}
         >
-          <Gift className="size-24" strokeWidth={1.4} aria-hidden="true" />
+          <Present size={210} />
+          {opening
+            ? SPARKLES.map((s, i) => (
+                <span
+                  key={i}
+                  aria-hidden="true"
+                  className="sparkle absolute top-1/2 left-1/2 rounded-full"
+                  style={
+                    {
+                      width: s.size,
+                      height: s.size,
+                      background: s.color,
+                      "--x": s.x,
+                      "--y": s.y,
+                      animationDelay: `${150 + (i % 4) * 40}ms`,
+                    } as React.CSSProperties
+                  }
+                />
+              ))
+            : null}
         </button>
         <p className="max-w-xs leading-relaxed text-muted-foreground">{hint}</p>
+        <Button onClick={unwrap} disabled={opening} size="lg">
+          Unwrap my gift
+        </Button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="rise-in flex flex-1 flex-col gap-6">
       {children}
       <Button variant="outline" className="self-start" onClick={() => hide(exchangeId)}>
-        Hide it again
+        Wrap it back up
       </Button>
     </div>
   );

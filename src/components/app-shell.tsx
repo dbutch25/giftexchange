@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LayoutList, PencilRuler } from "lucide-react";
+import { Garland } from "@/components/festive/garland";
 import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireUser } from "@/lib/session";
@@ -13,8 +14,10 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-dvh flex-wrap">
-      <aside className="flex w-full flex-col gap-4 border-b border-border px-5 py-5 md:sticky md:top-0 md:h-dvh md:w-64 md:gap-7 md:border-r md:border-b-0 md:py-8">
+    <>
+    <Garland className="fixed inset-x-0 top-0 z-20" />
+    <div className="flex min-h-dvh flex-wrap pt-6">
+      <aside className="flex w-full flex-col gap-4 border-b border-border px-5 py-5 md:sticky md:top-6 md:h-[calc(100dvh-1.5rem)] md:w-64 md:gap-7 md:border-r md:border-b-0 md:py-8">
         <div className="px-2">
           <Logo href="/exchanges" />
         </div>
@@ -42,5 +45,6 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
     </div>
+    </>
   );
 }

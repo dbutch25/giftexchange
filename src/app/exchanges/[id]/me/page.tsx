@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, MessageCircleQuestion, Pencil, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, MessageCircleQuestion, Pencil, Plus, Trash2, TreePine } from "lucide-react";
 import { ActionButton } from "@/components/action-button";
 import { ActionForm } from "@/components/action-form";
 import { ExchangeTabs } from "@/components/exchange-tabs";
@@ -51,7 +51,10 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
         </div>
         {days !== null && days >= 0 ? (
           <Badge className="px-3 py-1.5 text-sm">
-            {days === 0 ? "Exchange day is today!" : `${days} ${days === 1 ? "day" : "days"} to go · ${formatDate(exchange.exchangeDate)}`}
+            <TreePine className="mr-1.5 size-4 text-success" aria-hidden="true" />
+            {days === 0
+              ? "Exchange day is today!"
+              : `${days} ${days === 1 ? "sleep" : "sleeps"} to go · ${formatDate(exchange.exchangeDate)}`}
           </Badge>
         ) : null}
       </div>
@@ -66,7 +69,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
                 <Avatar name={giving.receiver.name} color={tint(giving.receiver.id)} size={72} />
                 <div className="flex flex-col gap-1">
                   <span className="text-[13px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">You&apos;re buying for</span>
-                  <p className="font-display text-4xl leading-none font-bold text-primary">{giving.receiver.name}</p>
+                  <p className="font-display text-5xl leading-none font-semibold text-gold">{giving.receiver.name}</p>
                   {exchange.budget ? <span className="text-sm text-secondary-foreground">Up to {exchange.budget}</span> : null}
                 </div>
               </div>
@@ -82,7 +85,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
                         <span className="font-medium">{w.title}</span>
                         {w.details ? <span className="text-[13px] text-muted-foreground">{w.details}</span> : null}
                         {w.url ? (
-                          <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] text-primary">
+                          <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] text-gold">
                             View link <ExternalLink className="size-3.5" aria-hidden="true" />
                           </a>
                         ) : null}
@@ -158,7 +161,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
                 </li>
               ))}
             </ul>
-            <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#3B6E5A] p-5">
+            <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-seam p-5">
               <h3 className="font-semibold">Add an idea</h3>
               <ActionForm action={addWish.bind(null, id)} resetOnSuccess className="flex flex-col gap-3">
                 <WishFields />

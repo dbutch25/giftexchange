@@ -26,7 +26,7 @@ export function Badge({
       className={cn(
         "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap",
         variant === "default" && "bg-secondary text-secondary-foreground",
-        variant === "pending" && "border border-[#6B5A24] text-primary",
+        variant === "pending" && "border border-[#6B5A24] text-gold",
         variant === "success" && "bg-success/15 text-success",
         className,
       )}

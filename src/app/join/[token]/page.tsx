@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Garland } from "@/components/festive/garland";
 import { Logo } from "@/components/logo";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
   }
 
   return (
+    <>
+    <Garland className="fixed inset-x-0 top-0 z-10" />
     <main className="flex min-h-dvh flex-col items-center justify-center gap-10 px-6 py-12">
       <Logo />
       <div className="flex w-full max-w-md flex-col gap-5 rounded-3xl border border-border bg-surface p-7 text-center">
@@ -77,5 +80,6 @@ export default async function JoinPage({ params }: PageProps<"/join/[token]">) {
         )}
       </div>
     </main>
+    </>
   );
 }

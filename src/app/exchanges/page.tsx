@@ -30,7 +30,7 @@ export default async function ExchangesPage() {
       <div className="flex flex-wrap items-start gap-6">
         <section aria-label="Your exchanges" className="flex min-w-0 flex-[3_1_380px] flex-col gap-3">
           {exchanges.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-[#3B6E5A] p-8 text-center text-muted-foreground">
+            <p className="rounded-2xl border border-dashed border-seam p-8 text-center text-muted-foreground">
               No exchanges yet. Start one and invite your group.
             </p>
           ) : (
