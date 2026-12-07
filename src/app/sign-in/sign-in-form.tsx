@@ -54,6 +54,10 @@ export function SignInForm({ callbackURL }: { callbackURL: string }) {
           type="email"
           name="email"
           autoComplete="email"
+          inputMode="email"
+          enterKeyHint="send"
+          autoCapitalize="none"
+          spellCheck={false}
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}

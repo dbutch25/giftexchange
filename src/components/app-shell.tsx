@@ -5,7 +5,10 @@ import { Logo } from "@/components/logo";
 import { SignOutButton } from "@/components/sign-out-button";
 import { requireUser } from "@/lib/session";
 
-/** Side menu on desktop; it wraps above the content on narrow screens. */
+/**
+ * Phones (most users): a slim sticky header with icon buttons, so content starts near the top.
+ * Desktop: a side menu.
+ */
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const nav = [
@@ -15,36 +18,56 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-    <Garland className="fixed inset-x-0 top-0 z-20" />
-    <div className="flex min-h-dvh flex-wrap pt-6">
-      <aside className="flex w-full flex-col gap-4 border-b border-border px-5 py-5 md:sticky md:top-6 md:h-[calc(100dvh-1.5rem)] md:w-64 md:gap-7 md:border-r md:border-b-0 md:py-8">
-        <div className="px-2">
+      {/* ── Phone header ───────────────────────────── */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md md:hidden">
+        <Garland className="h-6" />
+        <div className="flex h-14 items-center justify-between gap-2 px-4">
           <Logo href="/exchanges" />
+          <nav aria-label="Main" className="flex items-center">
+            {nav.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-label={label}
+                title={label}
+                className="flex size-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-card hover:text-foreground"
+              >
+                <Icon className="size-5" aria-hidden="true" />
+              </Link>
+            ))}
+            <SignOutButton iconOnly />
+          </nav>
         </div>
-        <nav aria-label="Main" className="flex flex-wrap gap-1 md:flex-col">
-          {nav.map(({ href, label, icon: Icon }) => (
-            <Link
-              key={href}
-              href={href}
-              className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm font-medium text-muted-foreground no-underline hover:bg-card hover:text-foreground"
-            >
-              <Icon className="size-[18px]" aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto hidden flex-col gap-1 md:flex">
-          <p className="truncate px-3 text-xs text-muted-foreground">{user.email}</p>
-          <SignOutButton />
-        </div>
-      </aside>
-      <main className="min-w-0 flex-[999_1_560px] px-5 py-8 md:px-12 md:py-10">
-        <div className="mx-auto flex max-w-[1080px] flex-col gap-7">{children}</div>
-        <div className="mt-10 md:hidden">
-          <SignOutButton />
-        </div>
-      </main>
-    </div>
+      </header>
+
+      {/* ── Desktop ────────────────────────────────── */}
+      <Garland className="fixed inset-x-0 top-0 z-20 max-md:hidden" />
+      <div className="flex min-h-dvh md:pt-6">
+        <aside className="sticky top-6 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 flex-col gap-7 border-r border-border px-5 py-8 md:flex">
+          <div className="px-2">
+            <Logo href="/exchanges" />
+          </div>
+          <nav aria-label="Main" className="flex flex-col gap-1">
+            {nav.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className="flex min-h-11 items-center gap-2.5 rounded-[10px] px-3 text-sm font-medium text-muted-foreground no-underline hover:bg-card hover:text-foreground"
+              >
+                <Icon className="size-4.5" aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-auto flex flex-col gap-1">
+            <p className="truncate px-3 text-xs text-muted-foreground">{user.email}</p>
+            <SignOutButton />
+          </div>
+        </aside>
+        <main className="min-w-0 flex-1 px-4 pt-5 pb-10 sm:px-6 md:px-12 md:py-10">
+          <div className="mx-auto flex max-w-270 flex-col gap-5 md:gap-7">{children}</div>
+        </main>
+      </div>
     </>
   );
 }

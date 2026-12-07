@@ -42,13 +42,13 @@ export default async function HomePage() {
           </div>
 
           {c["home.heroImage"] ? (
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border">
+            <div className="relative aspect-4/3 overflow-hidden rounded-3xl border border-border">
               <Image src={c["home.heroImage"]} alt="" fill priority className="object-cover" sizes="(min-width: 768px) 45vw, 100vw" />
             </div>
           ) : (
             <div
               aria-hidden="true"
-              className="relative flex aspect-[4/3] items-end justify-center overflow-hidden rounded-3xl border border-border bg-surface"
+              className="relative flex aspect-4/3 items-end justify-center overflow-hidden rounded-3xl border border-border bg-surface"
               style={{ backgroundImage: "radial-gradient(circle at 50% 35%, rgb(242 193 78 / 0.16), transparent 60%)" }}
             >
               {/* A little stack of presents */}
@@ -86,12 +86,12 @@ export default async function HomePage() {
             <h2 id="faq" className="mb-6 text-center text-3xl font-semibold">Questions</h2>
             <div className="flex flex-col gap-3">
               {faqs.map((f) => (
-                <details key={f.id} className="group rounded-2xl border border-border bg-card px-5 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                <details key={f.id} className="group rounded-2xl border border-border bg-card px-5">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium">
                     {f.question}
                     <ChevronDown className="size-5 shrink-0 text-gold transition-transform group-open:rotate-180" aria-hidden="true" />
                   </summary>
-                  <p className="mt-3 whitespace-pre-line leading-relaxed text-muted-foreground">{f.answer}</p>
+                  <p className="pb-4 whitespace-pre-line leading-relaxed text-muted-foreground">{f.answer}</p>
                 </details>
               ))}
             </div>

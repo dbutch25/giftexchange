@@ -21,9 +21,18 @@ const fraunces = localFont({
 export const metadata: Metadata = {
   title: { default: "Gift Exchange", template: "%s · Gift Exchange" },
   description: "Draw names for your Secret Santa gift exchange.",
+  applicationName: "Gift Exchange",
+  // Lets people "Add to Home Screen" and open it like an app.
+  appleWebApp: { capable: true, title: "Gift Exchange", statusBarStyle: "black" },
+  formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0E2419" };
+export const viewport: Viewport = {
+  themeColor: "#0E2419",
+  colorScheme: "dark",
+  // Lets the phone action bar sit above the iPhone home indicator.
+  viewportFit: "cover",
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -33,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster
           position="top-center"
+          offset={{ top: "calc(env(safe-area-inset-top) + 16px)" }}
+          mobileOffset={{ top: "calc(env(safe-area-inset-top) + 12px)" }}
           toastOptions={{ style: { background: "#163628", color: "#FBF6EC", border: "1px solid #24503F" } }}
         />
       </body>

@@ -6,6 +6,7 @@ import { useRevealHydrated, useRevealStore } from "@/stores/reveal-store";
 import { markRevealed } from "./actions";
 
 const UNWRAP_MS = 900;
+
 const SPARKLES = Array.from({ length: 14 }, (_, i) => {
   const angle = (i / 14) * Math.PI * 2;
   const dist = 90 + (i % 3) * 30;
@@ -33,13 +34,14 @@ export function RevealCard({
   const [opening, setOpening] = useState(false);
 
   // Wait for sessionStorage so the match never flashes on screen.
-  if (!hydrated) return <div className="min-h-[420px]" aria-busy="true" />;
+  if (!hydrated) return <div className="min-h-105" aria-busy="true" />;
 
   if (!open) {
     const unwrap = () => {
       if (opening) return;
       setOpening(true);
       void markRevealed(exchangeId);
+      navigator.vibrate?.([12, 40, 24]); // a little buzz on Android phones
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setTimeout(() => {
         show(exchangeId);
@@ -48,7 +50,7 @@ export function RevealCard({
     };
 
     return (
-      <div className="flex min-h-[440px] flex-1 flex-col items-center justify-center gap-6 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-2 text-center md:min-h-110 md:gap-6">
         <div className="flex flex-col gap-2">
           <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-gold">✦ Names are drawn ✦</span>
           <h2 className="text-3xl font-semibold md:text-4xl">Your gift is waiting</h2>
@@ -57,9 +59,9 @@ export function RevealCard({
           type="button"
           onClick={unwrap}
           aria-label="Unwrap to see who you're buying for"
-          className={`relative cursor-pointer rounded-[32px] p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface ${opening ? "gift-opening" : "gift-idle"}`}
+          className={`relative cursor-pointer rounded-4xl p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface ${opening ? "gift-opening" : "gift-idle"}`}
         >
-          <Present size={210} />
+          <Present size={180} className="sm:size-52.5" />
           {opening
             ? SPARKLES.map((s, i) => (
                 <span
@@ -81,7 +83,7 @@ export function RevealCard({
             : null}
         </button>
         <p className="max-w-xs leading-relaxed text-muted-foreground">{hint}</p>
-        <Button onClick={unwrap} disabled={opening} size="lg">
+        <Button onClick={unwrap} disabled={opening} size="lg" className="w-full sm:w-auto">
           Unwrap my gift
         </Button>
       </div>
@@ -91,7 +93,7 @@ export function RevealCard({
   return (
     <div className="rise-in flex flex-1 flex-col gap-6">
       {children}
-      <Button variant="outline" className="self-start" onClick={() => hide(exchangeId)}>
+      <Button variant="outline" className="w-full sm:w-auto sm:self-start" onClick={() => hide(exchangeId)}>
         Wrap it back up
       </Button>
     </div>

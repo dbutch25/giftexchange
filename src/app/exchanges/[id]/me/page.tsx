@@ -47,7 +47,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="font-medium text-muted-foreground">{exchange.name}</span>
-          <h1 className="text-4xl font-bold md:text-[44px]">Hi {participant.name}</h1>
+          <h1 className="text-3xl font-bold sm:text-4xl md:text-[44px]">Hi {participant.name}</h1>
         </div>
         {days !== null && days >= 0 ? (
           <Badge className="px-3 py-1.5 text-sm">
@@ -61,8 +61,8 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
 
       {isOrganizer ? <ExchangeTabs id={id} current="me" /> : null}
 
-      <div className="flex flex-wrap items-stretch gap-6">
-        <Panel className="min-h-[560px] flex-[1_1_380px]" aria-label="Your match">
+      <div className="flex flex-wrap items-stretch gap-5 md:gap-6">
+        <Panel className="flex-[1_1_380px] md:min-h-140" aria-label="Your match">
           {giving ? (
             <RevealCard exchangeId={id} hint={c["exchange.revealHint"]}>
               <div className="flex items-center gap-4">
@@ -85,7 +85,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
                         <span className="font-medium">{w.title}</span>
                         {w.details ? <span className="text-[13px] text-muted-foreground">{w.details}</span> : null}
                         {w.url ? (
-                          <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-[13px] text-gold">
+                          <a href={w.url} target="_blank" rel="noopener noreferrer nofollow" className="-my-2 inline-flex min-h-11 items-center gap-1 self-start text-[13px] text-gold">
                             View link <ExternalLink className="size-3.5" aria-hidden="true" />
                           </a>
                         ) : null}
@@ -97,7 +97,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
 
               <div className="flex flex-col gap-2.5">
                 <h3 className="flex items-center gap-2 font-semibold">
-                  <MessageCircleQuestion className="size-[18px]" aria-hidden="true" /> Ask {giving.receiver.name} anonymously
+                  <MessageCircleQuestion className="size-4.5" aria-hidden="true" /> Ask {giving.receiver.name} anonymously
                 </h3>
                 {giving.questions.map((q) => (
                   <div key={q.id} className="rounded-xl bg-card px-4 py-3 text-sm">
@@ -124,7 +124,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
           )}
         </Panel>
 
-        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-6">
+        <div className="flex min-w-0 flex-[1_1_380px] flex-col gap-5 md:gap-6">
           <Panel aria-labelledby="my-wishlist">
             <div className="flex flex-col gap-1">
               <h2 id="my-wishlist" className="text-xl font-semibold">My wishlist</h2>
@@ -140,7 +140,7 @@ export default async function ParticipantPage({ params }: PageProps<"/exchanges/
                         {w.details ? <span className="text-[13px] text-muted-foreground">{w.details}</span> : null}
                       </span>
                       <span className="flex size-11 items-center justify-center text-muted-foreground" aria-hidden="true">
-                        <Pencil className="size-[18px]" />
+                        <Pencil className="size-4.5" />
                       </span>
                       <span className="sr-only">Edit {w.title}</span>
                     </summary>

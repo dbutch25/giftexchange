@@ -14,7 +14,7 @@ const TABS = [
 export function AdminTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Site editor" className="mt-2 flex flex-wrap gap-1 self-start rounded-2xl bg-card p-1">
+    <nav aria-label="Site editor" className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:self-start sm:rounded-2xl sm:bg-card sm:p-1">
       {TABS.map((t) => {
         const active = t.href === "/admin" ? pathname === "/admin" : pathname.startsWith(t.href);
         return (
@@ -23,8 +23,8 @@ export function AdminTabs() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-10 items-center rounded-xl px-4 text-sm font-medium no-underline",
-              active ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+              "flex min-h-11 shrink-0 items-center rounded-xl px-4 text-sm font-medium whitespace-nowrap no-underline",
+              active ? "bg-secondary text-foreground" : "bg-card text-muted-foreground hover:text-foreground sm:bg-transparent",
             )}
           >
             {t.label}

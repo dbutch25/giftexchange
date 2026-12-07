@@ -162,6 +162,13 @@
   opacity: 0.85;
 }
 
+@media (max-width: 640px) {
+  .snowflake:nth-child(n + 19) { display: none; }
+}
+
+/* Room for the phone action bar (components/mobile-action-bar.tsx) plus the home indicator. */
+.pb-action-bar { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+
 @media (prefers-reduced-motion: reduce) {
   .snowflake, .bulb, .sparkle { animation: none !important; }
   .snowflake { display: none; }
